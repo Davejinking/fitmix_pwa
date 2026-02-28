@@ -19,12 +19,12 @@ import 'shell_page.dart';
 import 'exercise_selection_page_v2.dart';
 import 'paywall_page.dart';
 
-// 🎨 Theme Colors (matching HomePage)
+// 🎨 Theme Colors (strictly matching HomeScreenV2)
 const Color kPrimaryBlue = Color(0xFF0D7FF2); // Main accent color
-const Color kDarkBg = Color(0xFF101922); // Dark background
-const Color kDarkCard = Color(0xFF1E293B); // Card background
-const Color kDarkBorder = Color(0xFF334155); // Border color
-const Color kTextMuted = Color(0xFF64748B); // Muted text
+const Color kDarkBg = Color(0xFF101922);     // Dark background
+const Color kDarkCard = Color(0xFF182634);   // Card background
+const Color kDarkBorder = Color(0xFF223649); // Border color (matched with kInputDark)
+const Color kTextMuted = Color(0xFF64748B);   // Muted text
 
 class LibraryPageV2 extends StatefulWidget {
   const LibraryPageV2({super.key});
@@ -126,64 +126,67 @@ class _LibraryPageV2State extends State<LibraryPageV2> {
     
     return Container(
       color: isDark ? kDarkBg : const Color(0xFFF5F7F8),
-      child: Column(
-        children: [
-          // 🔥 TACTICAL TOGGLE SWITCH (Moved to top, under header)
-          _buildTacticalSwitch(l10n, isDark),
-          
-          // Search Bar + Filter (only for exercises)
-          if (!_isRoutineMode) _buildExerciseSearchBar(l10n, isDark),
-          
-          // Add Button (only for exercises)
-          if (!_isRoutineMode) _buildAddButton(l10n, isDark),
-          
-          // Content based on mode
-          Expanded(
-            child: _isRoutineMode 
-                ? _buildRoutinesList(l10n, isDark)
-                : _buildExercisesTab(l10n),
-          ),
-          
-          // 🔥 CREATE ROUTINE Button (Only in Routine Mode)
-          if (_isRoutineMode)
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: isDark ? kDarkBg : Colors.white,
-                border: Border(
-                  top: BorderSide(
-                    color: isDark 
-                        ? Colors.white.withValues(alpha: 0.05)
-                        : const Color(0xFFE5E7EB),
-                    width: 1,
-                  ),
-                ),
-              ),
-              child: SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  onPressed: _createNewRoutine,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: kPrimaryBlue,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: const Text(
-                    'Create New Routine',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.2,
-                    ),
-                  ),
-                ),
-              ),
+      child: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            // 🔥 TACTICAL TOGGLE SWITCH (Moved to top, under header)
+            _buildTacticalSwitch(l10n, isDark),
+            
+            // Search Bar + Filter (only for exercises)
+            if (!_isRoutineMode) _buildExerciseSearchBar(l10n, isDark),
+            
+            // Add Button (only for exercises)
+            if (!_isRoutineMode) _buildAddButton(l10n, isDark),
+            
+            // Content based on mode
+            Expanded(
+              child: _isRoutineMode 
+                  ? _buildRoutinesList(l10n, isDark)
+                  : _buildExercisesTab(l10n),
             ),
-        ],
+            
+            // 🔥 CREATE ROUTINE Button (Only in Routine Mode)
+            if (_isRoutineMode)
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: isDark ? kDarkBg : Colors.white,
+                  border: Border(
+                    top: BorderSide(
+                      color: isDark 
+                          ? Colors.white.withValues(alpha: 0.05)
+                          : const Color(0xFFE5E7EB),
+                      width: 1,
+                    ),
+                  ),
+                ),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    onPressed: _createNewRoutine,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: kPrimaryBlue,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text(
+                      'Create New Routine',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -11,6 +11,12 @@ enum ChartWidget {
   monthlyVolume,
 }
 
+// 🎨 V2 Theme Tokens
+const Color kPrimaryBlue = Color(0xFF0D7FF2);
+const Color kDarkBg = Color(0xFF101922);
+const Color kDarkCard = Color(0xFF182634);
+const Color kTextMuted = Color(0xFF64748B);
+
 class ProfileAnalyticsScreen extends StatefulWidget {
   const ProfileAnalyticsScreen({super.key});
 
@@ -55,12 +61,12 @@ class _ProfileAnalyticsScreenState extends State<ProfileAnalyticsScreen> {
         20,
         0,
       ),
-      color: const Color(0xFF1E293B),
+      color: kDarkCard,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(
           color: Colors.white.withValues(alpha: 0.1),
-          width: 1,
+          width: 0.5,
         ),
       ),
       items: [
@@ -148,7 +154,7 @@ class _ProfileAnalyticsScreenState extends State<ProfileAnalyticsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF121212),
+      backgroundColor: kDarkBg,
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(
@@ -188,7 +194,7 @@ class _ProfileAnalyticsScreenState extends State<ProfileAnalyticsScreen> {
 
   Widget _buildHeader() {
     return Padding(
-      padding: const EdgeInsets.all(20.0),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -199,24 +205,24 @@ class _ProfileAnalyticsScreenState extends State<ProfileAnalyticsScreen> {
                 'IRON ANALYTICS',
                 style: TextStyle(
                   fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF64748B),
+                  fontWeight: FontWeight.w800,
+                  color: kPrimaryBlue,
                   letterSpacing: 2.5,
                 ),
               ),
-              // Add Widget button - small and simple
+              // Add Widget button
               Material(
                 color: Colors.transparent,
                 child: InkWell(
                   onTap: _showWidgetSelector,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(10),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF007AFF).withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(8),
+                      color: kPrimaryBlue.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: const Color(0xFF007AFF),
+                        color: kPrimaryBlue.withValues(alpha: 0.3),
                         width: 1,
                       ),
                     ),
@@ -224,17 +230,18 @@ class _ProfileAnalyticsScreenState extends State<ProfileAnalyticsScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: const [
                         Icon(
-                          Icons.add,
-                          color: Color(0xFF007AFF),
+                          Icons.add_chart_rounded,
+                          color: kPrimaryBlue,
                           size: 16,
                         ),
-                        SizedBox(width: 4),
+                        SizedBox(width: 6),
                         Text(
-                          'Widget',
+                          'WIDGETS',
                           style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF007AFF),
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            color: kPrimaryBlue,
+                            letterSpacing: 1.0,
                           ),
                         ),
                       ],
@@ -244,25 +251,28 @@ class _ProfileAnalyticsScreenState extends State<ProfileAnalyticsScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           const Text(
             'Performance Dashboard',
             style: TextStyle(
               fontSize: 32,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w900,
               color: Colors.white,
-              letterSpacing: -0.5,
+              letterSpacing: -1.0,
             ),
           ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              _buildStatChip('142 Days', 'Active', const Color(0xFF10B981)),
-              const SizedBox(width: 12),
-              _buildStatChip('38.9%', 'Consistency', const Color(0xFF007AFF)),
-              const SizedBox(width: 12),
-              _buildStatChip('+12.5kg', 'Total Gain', const Color(0xFFF59E0B)),
-            ],
+          const SizedBox(height: 20),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _buildStatChip('142 DAYS', 'ACTIVE', const Color(0xFF10B981)),
+                const SizedBox(width: 12),
+                _buildStatChip('38.9%', 'CONSISTENCY', kPrimaryBlue),
+                const SizedBox(width: 12),
+                _buildStatChip('+12.5KG', 'TOTAL GAIN', const Color(0xFFF59E0B)),
+              ],
+            ),
           ),
         ],
       ),
@@ -286,10 +296,10 @@ class _ProfileAnalyticsScreenState extends State<ProfileAnalyticsScreen> {
           Text(
             value,
             style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
               color: color,
-              fontFamily: 'monospace',
+              fontFamily: 'Courier',
             ),
           ),
           Text(
@@ -437,13 +447,15 @@ class _ProfileAnalyticsScreenState extends State<ProfileAnalyticsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'BODY COMPOSITION',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF64748B),
-                  letterSpacing: 2,
+              const Expanded(
+                child: Text(
+                  'BODY COMPOSITION',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF64748B),
+                    letterSpacing: 2,
+                  ),
                 ),
               ),
               _buildTimeRangeSelector(_bodyCompTimeRange, (range) {
@@ -805,43 +817,51 @@ class _ProfileAnalyticsScreenState extends State<ProfileAnalyticsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'STRENGTH PROGRESS',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF64748B),
-                  letterSpacing: 2,
+              const Expanded(
+                child: Text(
+                  'STRENGTH PROGRESS',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF64748B),
+                    letterSpacing: 2,
+                  ),
                 ),
               ),
-              Row(
-                children: [
-                  DropdownButton<String>(
-                    value: _selectedExercise,
-                    dropdownColor: const Color(0xFF1E293B),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
+              Flexible(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: DropdownButton<String>(
+                        isExpanded: true,
+                        value: _selectedExercise,
+                        dropdownColor: const Color(0xFF1E293B),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        underline: Container(),
+                        items: _exercises.map((exercise) {
+                          return DropdownMenuItem(
+                            value: exercise,
+                            child: Text(exercise, overflow: TextOverflow.ellipsis),
+                          );
+                        }).toList(),
+                        onChanged: (value) {
+                          if (value != null) {
+                            setState(() => _selectedExercise = value);
+                          }
+                        },
+                      ),
                     ),
-                    underline: Container(),
-                    items: _exercises.map((exercise) {
-                      return DropdownMenuItem(
-                        value: exercise,
-                        child: Text(exercise),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      if (value != null) {
-                        setState(() => _selectedExercise = value);
-                      }
-                    },
-                  ),
-                  const SizedBox(width: 8),
-                  _buildTimeRangeSelector(_strengthTimeRange, (range) {
-                    setState(() => _strengthTimeRange = range);
-                  }),
-                ],
+                    const SizedBox(width: 8),
+                    _buildTimeRangeSelector(_strengthTimeRange, (range) {
+                      setState(() => _strengthTimeRange = range);
+                    }),
+                  ],
+                ),
               ),
             ],
           ),
@@ -1029,28 +1049,30 @@ class _ProfileAnalyticsScreenState extends State<ProfileAnalyticsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'TOTAL VOLUME (TONNAGE)',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF64748B),
-                      letterSpacing: 2,
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'TOTAL VOLUME (TONNAGE)',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF64748B),
+                        letterSpacing: 2,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Progressive Overload',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
+                    SizedBox(height: 4),
+                    Text(
+                      'Progressive Overload',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               _buildTimeRangeSelector(_volumeTimeRange, (range) {
                 setState(() => _volumeTimeRange = range);

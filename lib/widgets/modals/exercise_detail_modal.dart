@@ -3,7 +3,12 @@ import '../../models/exercise_db.dart';
 import '../../l10n/app_localizations.dart';
 import '../../data/session_repo.dart';
 import '../../data/exercise_library_repo.dart';
-import '../../core/iron_theme.dart';
+
+// 🎨 V2 Theme Tokens
+const Color kPrimaryBlue = Color(0xFF0D7FF2);
+const Color kDarkBg = Color(0xFF101922);
+const Color kDarkCard = Color(0xFF182634);
+const Color kTextMuted = Color(0xFF64748B);
 
 class ExerciseDetailModal extends StatefulWidget {
   final String exerciseName;
@@ -63,54 +68,56 @@ class _ExerciseDetailModalState extends State<ExerciseDetailModal> {
     return Container(
       height: MediaQuery.of(context).size.height * 0.9,
       decoration: BoxDecoration(
-        color: IronTheme.surface,
+        color: kDarkBg,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
         children: [
-          // 핸들바
+          // Handlebar
           Container(
             margin: const EdgeInsets.only(top: 12, bottom: 8),
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: IronTheme.textMedium,
+              color: Colors.white.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
           
-          // 헤더
+          // Header
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // 태그들
+                      // Tags
                       Row(
                         children: [
-                          _buildTag('바벨'),
+                          _buildTag('BARBELL'),
                           const SizedBox(width: 8),
-                          _buildTag(localizedBodyPart),
+                          _buildTag(localizedBodyPart.toUpperCase()),
                         ],
                       ),
-                      const SizedBox(height: 8),
-                      // 운동 이름
+                      const SizedBox(height: 12),
+                      // Exercise Name
                       Text(
                         localizedName,
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: IronTheme.textHigh,
+                        style: const TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                          letterSpacing: -0.5,
                         ),
                       ),
                     ],
                   ),
                 ),
                 IconButton(
-                  icon: Icon(Icons.close, color: IronTheme.textHigh),
+                  icon: const Icon(Icons.close, color: Colors.white),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],
@@ -150,20 +157,21 @@ class _ExerciseDetailModalState extends State<ExerciseDetailModal> {
 
   Widget _buildTag(String text) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: IronTheme.primary.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(16),
+        color: kPrimaryBlue.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(
-          color: IronTheme.primary.withValues(alpha: 0.5),
+          color: kPrimaryBlue.withValues(alpha: 0.2),
         ),
       ),
       child: Text(
         text,
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: IronTheme.primary,
+        style: const TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
+          color: kPrimaryBlue,
+          letterSpacing: 0.5,
         ),
       ),
     );
@@ -174,11 +182,12 @@ class _ExerciseDetailModalState extends State<ExerciseDetailModal> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '마이 레코드',
+          'MY RECORDS',
           style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: IronTheme.textHigh,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: kTextMuted,
+            letterSpacing: 1.5,
           ),
         ),
         const SizedBox(height: 16),
@@ -186,15 +195,15 @@ class _ExerciseDetailModalState extends State<ExerciseDetailModal> {
         Row(
           children: [
             Expanded(
-              child: _buildRecordCard('최고 중량', '100kg', IronTheme.primary),
+              child: _buildRecordCard('PERSONAL BEST', '100KG', kPrimaryBlue),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Expanded(
-              child: _buildRecordCard('최고 볼륨', '4980kg', IronTheme.secondary),
+              child: _buildRecordCard('MAX VOLUME', '4980KG', const Color(0xFFF97316)),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Expanded(
-              child: _buildRecordCard('총 세션', '24회', const Color(0xFF00C853)),
+              child: _buildRecordCard('TOTAL SESSIONS', '24', const Color(0xFF10B981)),
             ),
           ],
         ),
@@ -204,12 +213,12 @@ class _ExerciseDetailModalState extends State<ExerciseDetailModal> {
 
   Widget _buildRecordCard(String label, String value, Color color) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 8),
       decoration: BoxDecoration(
-        color: IronTheme.background,
+        color: kDarkCard,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: color.withValues(alpha: 0.3),
+          color: color.withValues(alpha: 0.1),
         ),
       ),
       child: Column(
@@ -217,17 +226,20 @@ class _ExerciseDetailModalState extends State<ExerciseDetailModal> {
           Text(
             value,
             style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
               color: color,
+              fontFamily: 'Courier',
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Text(
             label,
-            style: TextStyle(
-              fontSize: 12,
-              color: IronTheme.textMedium,
+            style: const TextStyle(
+              fontSize: 8,
+              fontWeight: FontWeight.w600,
+              color: kTextMuted,
+              letterSpacing: 0.5,
             ),
             textAlign: TextAlign.center,
           ),
@@ -241,31 +253,40 @@ class _ExerciseDetailModalState extends State<ExerciseDetailModal> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '최근 기록',
+          'RECENT HISTORY',
           style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: IronTheme.textHigh,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: kTextMuted,
+            letterSpacing: 1.5,
           ),
         ),
         const SizedBox(height: 16),
         
         if (_isLoadingHistory)
-          const Center(child: CircularProgressIndicator())
+          Center(child: CircularProgressIndicator(color: kPrimaryBlue))
         else if (_recentHistory.isEmpty)
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(32),
+            width: double.infinity,
             decoration: BoxDecoration(
-              color: IronTheme.background,
+              color: kDarkCard,
               borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.03)),
             ),
             child: Center(
-              child: Text(
-                '기록이 없습니다',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: IronTheme.textMedium,
-                ),
+              child: Column(
+                children: [
+                   Icon(Icons.history, color: const Color(0xFF223649), size: 32),
+                   const SizedBox(height: 12),
+                  Text(
+                    'No history found yet',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Color(0xFF475569),
+                    ),
+                  ),
+                ],
               ),
             ),
           )
@@ -282,14 +303,9 @@ class _ExerciseDetailModalState extends State<ExerciseDetailModal> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E), // Obsidian dark background
-        borderRadius: BorderRadius.circular(8),
-        border: const Border(
-          left: BorderSide(
-            color: Color(0xFF3B82F6), // Blue accent strip (Obsidian style)
-            width: 4,
-          ),
-        ),
+        color: kDarkCard,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -299,19 +315,28 @@ class _ExerciseDetailModalState extends State<ExerciseDetailModal> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                record.formattedDate,
+                record.formattedDate.toUpperCase(),
                 style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey[500],
-                  fontWeight: FontWeight.w500,
+                  fontSize: 10,
+                  color: kTextMuted,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.5,
                 ),
               ),
-              Text(
-                '${record.sets.length}세트 · ${record.totalVolume.toStringAsFixed(0)}kg',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey[500],
-                  fontWeight: FontWeight.bold,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  '${record.sets.length} SETS • ${record.totalVolume.toStringAsFixed(0)}KG',
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: kPrimaryBlue,
+                    fontWeight: FontWeight.w800,
+                    fontFamily: 'Courier',
+                  ),
                 ),
               ),
             ],
@@ -322,7 +347,7 @@ class _ExerciseDetailModalState extends State<ExerciseDetailModal> {
             const SizedBox(height: 12),
             RichText(
               text: TextSpan(
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   height: 1.5,
                   fontFamily: 'Pretendard',
@@ -368,8 +393,8 @@ class _ExerciseDetailModalState extends State<ExerciseDetailModal> {
         // Highlight hashtags in cyan/gold
         spans.add(TextSpan(
           text: '$word ',
-          style: const TextStyle(
-            color: Color(0xFF64FFDA), // Cyan accent (Obsidian style)
+          style: TextStyle(
+            color: const Color(0xFF64FFDA), // Cyan accent (Obsidian style)
             fontWeight: FontWeight.bold,
           ),
         ));
@@ -388,29 +413,44 @@ class _ExerciseDetailModalState extends State<ExerciseDetailModal> {
   }
 
   Widget _buildInstructionsAccordion() {
-    return Theme(
-      data: Theme.of(context).copyWith(
-        dividerColor: Colors.transparent,
-      ),
-      child: ExpansionTile(
-        title: Text(
-          '운동 방법',
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'INSTRUCTIONS',
           style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: IronTheme.textHigh,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: kTextMuted,
+            letterSpacing: 1.5,
           ),
         ),
-        iconColor: IronTheme.primary,
-        collapsedIconColor: IronTheme.textMedium,
-        backgroundColor: IronTheme.background,
-        collapsedBackgroundColor: IronTheme.background,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        collapsedShape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        const SizedBox(height: 12),
+        Theme(
+          data: Theme.of(context).copyWith(
+            dividerColor: Colors.transparent,
+          ),
+          child: ExpansionTile(
+            title: Text(
+              'View Steps',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
+            ),
+            iconColor: kPrimaryBlue,
+            collapsedIconColor: kTextMuted,
+            backgroundColor: kDarkCard,
+            collapsedBackgroundColor: kDarkCard,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
+            ),
+            collapsedShape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
+            ),
         children: [
           Padding(
             padding: const EdgeInsets.all(16),
@@ -418,29 +458,29 @@ class _ExerciseDetailModalState extends State<ExerciseDetailModal> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '1. 벤치에 등을 대고 누워 바벨을 어깨 너비로 잡습니다.',
+                  '1. Lie flat on the bench with feet firmly 1on the floor.',
                   style: TextStyle(
                     fontSize: 14,
-                    color: IronTheme.textMedium,
-                    height: 1.5,
+                    color: Colors.grey[400],
+                    height: 1.6,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 Text(
-                  '2. 바벨을 가슴 중앙으로 천천히 내립니다.',
+                  '2. Lower the barbell slowly to the middle of your chest.',
                   style: TextStyle(
                     fontSize: 14,
-                    color: IronTheme.textMedium,
-                    height: 1.5,
+                    color: Colors.grey[400],
+                    height: 1.6,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 Text(
-                  '3. 가슴 근육을 수축시키며 바벨을 위로 밀어 올립니다.',
+                  '3. Push the bar back up until arms are fully extended.',
                   style: TextStyle(
                     fontSize: 14,
-                    color: IronTheme.textMedium,
-                    height: 1.5,
+                    color: Colors.grey[400],
+                    height: 1.6,
                   ),
                 ),
               ],
@@ -448,79 +488,89 @@ class _ExerciseDetailModalState extends State<ExerciseDetailModal> {
           ),
         ],
       ),
-    );
-  }
+    ),
+  ],
+);
+}
 
   Widget _buildTargetMuscles() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '타겟 근육',
+          'TARGET MUSCLES',
           style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: IronTheme.textHigh,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: kTextMuted,
+            letterSpacing: 1.5,
           ),
         ),
         const SizedBox(height: 16),
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: IronTheme.background,
+            color: kDarkCard,
             borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
           ),
           child: Column(
             children: [
               Row(
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.my_location,
-                    color: IronTheme.primary,
-                    size: 20,
+                    color: kPrimaryBlue,
+                    size: 18,
                   ),
                   const SizedBox(width: 12),
                   Text(
-                    '주요 근육',
+                    'PRIMARY',
                     style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: IronTheme.textHigh,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                      letterSpacing: 0.5,
                     ),
                   ),
                   const Spacer(),
                   Text(
-                    '가슴',
+                    'CHEST',
                     style: TextStyle(
-                      fontSize: 14,
-                      color: IronTheme.textMedium,
+                      fontSize: 11,
+                      color: Colors.grey[400],
+                      fontWeight: FontWeight.w600,
+                      fontFamily: 'Courier',
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
               Row(
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.radio_button_unchecked,
-                    color: IronTheme.textMedium,
-                    size: 20,
+                    color: kTextMuted,
+                    size: 18,
                   ),
                   const SizedBox(width: 12),
                   Text(
-                    '보조 근육',
+                    'SECONDARY',
                     style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: IronTheme.textMedium,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      color: kTextMuted,
+                      letterSpacing: 0.5,
                     ),
                   ),
                   const Spacer(),
                   Text(
-                    '어깨, 삼두',
+                    'SHOULDERS, TRICEPS',
                     style: TextStyle(
-                      fontSize: 14,
-                      color: IronTheme.textMedium,
+                      fontSize: 11,
+                      color: Colors.grey[500],
+                      fontWeight: FontWeight.w600,
+                      fontFamily: 'Courier',
                     ),
                   ),
                 ],

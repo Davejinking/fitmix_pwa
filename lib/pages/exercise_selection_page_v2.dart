@@ -130,7 +130,7 @@ class _ExerciseSelectionPageV2State extends State<ExerciseSelectionPageV2> {
     final l10n = AppLocalizations.of(context);
     
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0C12),
+      backgroundColor: const Color(0xFF101922), // kDarkBg
       body: SafeArea(
         child: Column(
           children: [
@@ -138,10 +138,11 @@ class _ExerciseSelectionPageV2State extends State<ExerciseSelectionPageV2> {
             _buildSearchBar(l10n),
             Expanded(
               child: _isLoading
-                  ? const Center(child: CircularProgressIndicator(color: Color(0xFF0D59F2)))
-                  : _buildExerciseList(),
+                  ? const Center(child: CircularProgressIndicator(color: Color(0xFF0D7FF2)))
+                  : _buildExerciseList(l10n),
             ),
-            if (_selectedExercises.isNotEmpty) _buildConfirmButton(),
+            if (_selectedExercises.isNotEmpty)
+              _buildBottomAction(l10n),
           ],
         ),
       ),
@@ -155,9 +156,9 @@ class _ExerciseSelectionPageV2State extends State<ExerciseSelectionPageV2> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF0A0C12).withValues(alpha: 0.95),
+        color: const Color(0xFF101922).withValues(alpha: 0.95),
         border: const Border(
-          bottom: BorderSide(color: Color(0xFF0D59F2), width: 0.5),
+          bottom: BorderSide(color: Color(0xFF0D7FF2), width: 0.5),
         ),
         boxShadow: [
           BoxShadow(
@@ -172,7 +173,7 @@ class _ExerciseSelectionPageV2State extends State<ExerciseSelectionPageV2> {
             onTap: () => Navigator.pop(context),
             child: const Icon(
               Icons.arrow_back,
-              color: Color(0xFF0D59F2),
+              color: Color(0xFF0D7FF2),
               size: 24,
             ),
           ),
@@ -202,10 +203,10 @@ class _ExerciseSelectionPageV2State extends State<ExerciseSelectionPageV2> {
             child: Container(
               height: 50,
               decoration: BoxDecoration(
-                color: const Color(0xFF1A1A1A),
+                color: const Color(0xFF182634), // kDarkCard
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.1),
+                  color: Colors.white.withValues(alpha: 0.05),
                   width: 1,
                 ),
               ),
@@ -272,7 +273,7 @@ class _ExerciseSelectionPageV2State extends State<ExerciseSelectionPageV2> {
     );
   }
 
-  Widget _buildExerciseList() {
+  Widget _buildExerciseList(AppLocalizations l10n) {
     return ListView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       itemCount: _filteredExercises.length,
@@ -330,15 +331,7 @@ class _ExerciseSelectionPageV2State extends State<ExerciseSelectionPageV2> {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        // Premium matte black gradient
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF2A2A2A), // Lighter top-left
-            Color(0xFF151515), // Darker bottom-right
-          ],
-        ),
+        color: const Color(0xFF182634), // kDarkCard
         borderRadius: BorderRadius.circular(12),
         // Subtle shadow for depth
         boxShadow: [
@@ -350,7 +343,7 @@ class _ExerciseSelectionPageV2State extends State<ExerciseSelectionPageV2> {
           // Selected state: add blue glow
           if (isSelected)
             BoxShadow(
-              color: const Color(0xFF0D59F2).withValues(alpha: 0.3),
+              color: const Color(0xFF0D7FF2).withValues(alpha: 0.3),
               blurRadius: 12,
               offset: const Offset(0, 0),
             ),
@@ -371,14 +364,14 @@ class _ExerciseSelectionPageV2State extends State<ExerciseSelectionPageV2> {
                   height: 32,
                   decoration: BoxDecoration(
                     color: isSelected 
-                        ? const Color(0xFF0D59F2)
-                        : const Color(0xFF0D59F2).withValues(alpha: 0.3),
+                        ? const Color(0xFF0D7FF2)
+                        : const Color(0xFF0D7FF2).withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(1.5),
                     // Glow effect for selected state
                     boxShadow: isSelected
                         ? [
                             BoxShadow(
-                              color: const Color(0xFF0D59F2).withValues(alpha: 0.6),
+                              color: const Color(0xFF0D7FF2).withValues(alpha: 0.6),
                               blurRadius: 6,
                             ),
                           ]
@@ -402,7 +395,7 @@ class _ExerciseSelectionPageV2State extends State<ExerciseSelectionPageV2> {
                             child: Text(
                               mainTitle.toUpperCase(),
                               style: TextStyle(
-                                color: isSelected ? const Color(0xFF0D59F2) : Colors.white,
+                                color: isSelected ? const Color(0xFF0D7FF2) : Colors.white,
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.5,
@@ -410,7 +403,7 @@ class _ExerciseSelectionPageV2State extends State<ExerciseSelectionPageV2> {
                                 shadows: isSelected
                                     ? [
                                         Shadow(
-                                          color: const Color(0xFF0D59F2).withValues(alpha: 0.4),
+                                          color: const Color(0xFF0D7FF2).withValues(alpha: 0.4),
                                           blurRadius: 5,
                                         ),
                                       ]
@@ -500,7 +493,7 @@ class _ExerciseSelectionPageV2State extends State<ExerciseSelectionPageV2> {
     );
   }
 
-  Widget _buildConfirmButton() {
+  Widget _buildBottomAction(AppLocalizations l10n) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context);
     final isEnglish = locale.languageCode == 'en';

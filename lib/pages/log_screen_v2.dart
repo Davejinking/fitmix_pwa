@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import '../core/service_locator.dart';
 import '../data/session_repo.dart';
@@ -8,13 +9,10 @@ import 'decision_review_modal.dart';
 import 'date_range_selector.dart';
 import 'exercise_selector.dart';
 
-// 🎨 Theme Colors
-const Color kPrimaryBlue = Color(0xFF1E88E5);
-const Color kPrimaryDark = Color(0xFF1565C0);
-const Color kDarkBg = Color(0xFF080808);
-const Color kSurfaceDark = Color(0xFF121212);
-const Color kCardDark = Color(0xFF0E0E10);
-const Color kBorderDark = Color(0xFF1F1F1F);
+// 🎨 V2 Theme Tokens
+const Color kPrimaryBlue = Color(0xFF0D7FF2);
+const Color kDarkBg = Color(0xFF101922);
+const Color kDarkCard = Color(0xFF182634);
 const Color kTextMuted = Color(0xFF64748B);
 
 class LogScreenV2 extends StatefulWidget {
@@ -68,9 +66,24 @@ class _LogScreenV2State extends State<LogScreenV2> {
   void _onDaySelected(DateTime selectedDay) {
     setState(() {
       _selectedDay = selectedDay;
+      // Do not update _focusedDay here automatically so that month navigation is preserved
+      // unless the user clicks a day in a different month? 
+      // Actually, standard behavior is to focus the selected day.
       _focusedDay = selectedDay;
     });
     _loadData();
+  }
+
+  void _previousMonth() {
+    setState(() {
+      _focusedDay = DateTime(_focusedDay.year, _focusedDay.month - 1, 1);
+    });
+  }
+
+  void _nextMonth() {
+    setState(() {
+      _focusedDay = DateTime(_focusedDay.year, _focusedDay.month + 1, 1);
+    });
   }
 
   @override
@@ -106,79 +119,111 @@ class _LogScreenV2State extends State<LogScreenV2> {
     final monthYear = DateFormat('MMMM yyyy', 'en_US').format(_focusedDay).toUpperCase();
     
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      decoration: BoxDecoration(
+        color: kDarkBg,
+        border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.03))),
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: 38,
+            height: 38,
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1F1F1F) : const Color(0xFFE5E7EB),
+              color: kDarkCard,
               borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
             ),
-            child: Icon(
+            child: const Icon(
               Icons.menu,
-              color: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF4B5563),
-              size: 20,
+              color: kPrimaryBlue,
+              size: 18,
             ),
           ),
-          GestureDetector(
-            onTap: () {
-              setState(() {
-                _isCalendarExpanded = !_isCalendarExpanded;
-              });
-            },
-            child: Column(
-              children: [
-                Text(
-                  'LOG VIEW',
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: kTextMuted,
-                    letterSpacing: 2.0,
-                    fontFamily: 'monospace',
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Row(
-                  children: [
-                    Text(
-                      monthYear,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: isDark ? Colors.white : const Color(0xFF0F172A),
-                        fontFamily: 'monospace',
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Icon(
-                      _isCalendarExpanded ? Icons.expand_less : Icons.expand_more,
-                      size: 20,
+          Expanded(
+            child: GestureDetector(
+              onTap: () {
+                setState(() {
+                  _isCalendarExpanded = !_isCalendarExpanded;
+                });
+              },
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'WORKOUT LOG',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
                       color: kTextMuted,
+                      letterSpacing: 2.5,
                     ),
-                  ],
-                ),
-              ],
+                  ),
+                  const SizedBox(height: 4),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        GestureDetector(
+                          onTap: () {
+                            HapticFeedback.lightImpact();
+                            _previousMonth();
+                          },
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 8),
+                            child: Icon(Icons.chevron_left_rounded, size: 22, color: kTextMuted),
+                          ),
+                        ),
+                        Text(
+                          monthYear,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                            fontFamily: 'Courier',
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(
+                          _isCalendarExpanded ? Icons.expand_less : Icons.expand_more,
+                          size: 18,
+                          color: kPrimaryBlue,
+                        ),
+                        GestureDetector(
+                          onTap: () {
+                            HapticFeedback.lightImpact();
+                            _nextMonth();
+                          },
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 8),
+                            child: Icon(Icons.chevron_right_rounded, size: 22, color: kTextMuted),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           Container(
-            width: 40,
-            height: 40,
+            width: 38,
+            height: 38,
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1F1F1F) : const Color(0xFFE5E7EB),
+              color: kDarkCard,
               borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
             ),
             child: IconButton(
-              icon: Icon(
-                Icons.search,
-                color: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF4B5563),
-                size: 20,
+              icon: const Icon(
+                Icons.history,
+                color: kTextMuted,
+                size: 18,
               ),
-              onPressed: () => _showReviewModal(context, isDark),
+              onPressed: () => _showReviewModal(context, true),
             ),
           ),
         ],
@@ -190,16 +235,23 @@ class _LogScreenV2State extends State<LogScreenV2> {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeInOut,
-      margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      margin: const EdgeInsets.fromLTRB(16, 20, 16, 0),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? kCardDark : Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        color: kDarkCard,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isDark ? kBorderDark : const Color(0xFFE5E7EB),
+          color: Colors.white.withValues(alpha: 0.05),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.2),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
-      child: _isCalendarExpanded ? _buildMonthView(isDark) : _buildWeekView(isDark),
+      child: _isCalendarExpanded ? _buildMonthView(true) : _buildWeekView(true),
     );
   }
 
@@ -488,10 +540,10 @@ class _LogScreenV2State extends State<LogScreenV2> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24),
           decoration: BoxDecoration(
-            color: isDark ? kCardDark.withValues(alpha: 0.3) : Colors.white.withValues(alpha: 0.3),
+            color: isDark ? kDarkCard.withValues(alpha: 0.3) : Colors.white.withValues(alpha: 0.3),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: isDark ? kBorderDark : const Color(0xFFE5E7EB),
+              color: isDark ? Colors.white.withValues(alpha: 0.05) : const Color(0xFFE5E7EB),
               width: 1,
             ),
           ),
@@ -559,13 +611,13 @@ class _LogScreenV2State extends State<LogScreenV2> {
           Expanded(
             child: Container(
               decoration: BoxDecoration(
-                color: isDark ? kCardDark : Colors.white,
+                color: isDark ? kDarkCard : Colors.white,
                 borderRadius: const BorderRadius.only(
                   topRight: Radius.circular(10),
                   bottomRight: Radius.circular(10),
                 ),
                 border: Border.all(
-                  color: isDark ? kBorderDark : const Color(0xFFE5E7EB),
+                  color: isDark ? Colors.white.withValues(alpha: 0.05) : const Color(0xFFE5E7EB),
                 ),
                 boxShadow: [
                   BoxShadow(
@@ -649,7 +701,7 @@ class _LogScreenV2State extends State<LogScreenV2> {
                   // Divider
                   Container(
                     height: 1,
-                    color: isDark ? kBorderDark : const Color(0xFFE5E7EB),
+                    color: isDark ? Colors.white.withValues(alpha: 0.05) : const Color(0xFFE5E7EB),
                   ),
                   const SizedBox(height: 24),
           // Exercise list
@@ -739,7 +791,7 @@ class _LogScreenV2State extends State<LogScreenV2> {
               color: isDark ? const Color(0xFF0A0A0A) : const Color(0xFFF9FAFB),
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: isDark ? kBorderDark : const Color(0xFFE5E7EB),
+                color: isDark ? Colors.white.withValues(alpha: 0.05) : const Color(0xFFE5E7EB),
                 width: 1,
               ),
             ),
@@ -781,7 +833,7 @@ class _LogScreenV2State extends State<LogScreenV2> {
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
         decoration: BoxDecoration(
-          color: isDark ? kCardDark : Colors.white,
+          color: isDark ? kDarkCard : Colors.white,
           borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(20),
             topRight: Radius.circular(20),
@@ -836,7 +888,7 @@ class _LogScreenV2State extends State<LogScreenV2> {
               Container(
                 margin: const EdgeInsets.symmetric(vertical: 8),
                 height: 1,
-                color: isDark ? kBorderDark : const Color(0xFFE5E7EB),
+                color: isDark ? Colors.white.withValues(alpha: 0.05) : const Color(0xFFE5E7EB),
               ),
               // Secondary actions
               _buildMenuItem(
@@ -1156,7 +1208,7 @@ class _LogScreenV2State extends State<LogScreenV2> {
         decoration: BoxDecoration(
           border: isLast ? null : Border(
             bottom: BorderSide(
-              color: isDark ? kBorderDark : const Color(0xFFE5E7EB),
+              color: isDark ? Colors.white.withValues(alpha: 0.05) : const Color(0xFFE5E7EB),
               width: 1,
             ),
           ),

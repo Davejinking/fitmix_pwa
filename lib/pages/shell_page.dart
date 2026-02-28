@@ -5,6 +5,13 @@ import 'home_page.dart';
 import 'home_screen_v2.dart';
 import 'library_page_v2.dart';
 import 'profile_analytics_screen.dart';
+import 'exercise_selection_page_v2.dart';
+import 'active_workout_page.dart';
+import '../core/service_locator.dart';
+import '../data/session_repo.dart';
+import '../data/exercise_library_repo.dart';
+import '../models/session.dart';
+import '../models/exercise.dart';
 
 class ShellPage extends StatefulWidget {
   const ShellPage({super.key});
@@ -22,33 +29,76 @@ class ShellPageState extends State<ShellPage> {
   // 🔥 HomePage의 GlobalKey
   final GlobalKey<HomePageState> _homePageKey = GlobalKey<HomePageState>();
 
-  // 라이브러리 탭으로 이동하는 메서드
-  void navigateToLibrary({String? bodyPart}) {
-    setState(() => _currentIndex = 3); // 프로필은 인덱스 3
+  void setTab(int index) {
+    setState(() => _currentIndex = index);
+  }
+
+  // 라이브러리(Search) 탭으로 이동하는 메서드
+  void navigateToLibrary() {
+    setState(() => _currentIndex = 1); 
   }
 
   // 캘린더 탭으로 이동하는 메서드 (Log Screen V2)
   void navigateToCalendar() {
-    setState(() => _currentIndex = 2); // 캘린더는 인덱스 2
-    // 🔥 홈 화면 새로고침 (루틴 불러오기 후 홈으로 돌아올 때)
+    setState(() => _currentIndex = 2);
     _homePageKey.currentState?.refresh();
+  }
+
+  Future<void> _startQuickWorkout() async {
+    HapticFeedback.mediumImpact();
+    
+    // 1. 운동 선택 화면 띄우기
+    final selectedExercises = await Navigator.push<List<Exercise>>(
+      context,
+      MaterialPageRoute(builder: (context) => const ExerciseSelectionPageV2()),
+    );
+
+    if (selectedExercises != null && selectedExercises.isNotEmpty && mounted) {
+      final sessionRepo = getIt<SessionRepo>();
+      final exerciseRepo = getIt<ExerciseLibraryRepo>();
+      
+      // 2. 임시 세션 생성
+      final now = DateTime.now();
+      final session = Session(
+        ymd: sessionRepo.ymd(now),
+        exercises: selectedExercises,
+        routineName: 'Quick Workout',
+      );
+
+      // 3. 운동 시작 화면으로 이동
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          fullscreenDialog: true,
+          builder: (context) => ActiveWorkoutPage(
+            session: session,
+            repo: sessionRepo,
+            exerciseRepo: exerciseRepo,
+            date: now,
+            isEditing: false,
+          ),
+        ),
+      );
+      
+      // 4. 운동 끝나고 돌아오면 로그 화면으로 이동하여 기록 확인 유도
+      if (mounted) {
+        setState(() => _currentIndex = 2);
+      }
+    }
   }
 
   @override
   void initState() {
     super.initState();
     _pages = [
-      // 0: Home (New Dashboard)
+      // 0: Home (Dashboard)
       const HomeScreenV2(),
-      HomePage(key: _homePageKey),     // 1: Search (Discovery feed)
-      const LogScreenV2(),             // 2: Log (Tactical workout log)
-      const ProfileAnalyticsScreen(),  // 3: Profile (Analytics Dashboard)
-      Scaffold(                         // 4: Library (Exercise library - accessed via Start button)
-        backgroundColor: const Color(0xFF121212),
-        body: SafeArea(
-          child: const LibraryPageV2(),
-        ),
-      ),
+      // 1: Search (Library - Explorer)
+      const LibraryPageV2(),
+      // 2: Log (Calendar)
+      const LogScreenV2(),
+      // 3: Profile (Analytics)
+      const ProfileAnalyticsScreen(),
     ];
   }
 
@@ -64,7 +114,7 @@ class ShellPageState extends State<ShellPage> {
         color: const Color(0xFF1E1E1E).withValues(alpha: 0.95),
         elevation: 0,
         padding: EdgeInsets.zero,
-        height: 65,
+        height: 75,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
@@ -82,11 +132,7 @@ class ShellPageState extends State<ShellPage> {
   Widget _buildCenterInlineButton() {
     return Expanded(
       child: InkWell(
-        onTap: () {
-          HapticFeedback.mediumImpact();
-          // Navigate to Library tab (index 4)
-          setState(() => _currentIndex = 4);
-        },
+        onTap: _startQuickWorkout,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8.0),
           child: Column(

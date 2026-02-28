@@ -529,7 +529,7 @@ class _TacticalExerciseListState extends State<TacticalExerciseList> {
     );
   }
 
-  // 🔥 Tactical Spec Card - Progress Overload Style
+  // 🔥 Unified Cleaner Card - Matching ExerciseSelectionPageV2 style
   Widget _buildPremiumExerciseCard(
     ExerciseLibraryItem exercise,
     bool isSelected,
@@ -555,33 +555,33 @@ class _TacticalExerciseListState extends State<TacticalExerciseList> {
     final localizedMuscle = _getLocalizedBodyPart(exercise.targetPart);
     final localizedEquipment = _getLocalizedEquipment(exercise.equipmentType);
     
-    // TODO: Fetch real data from SessionRepo
-    // For now, using placeholder data
-    final bool hasData = false; // Will be true when we have real data
-    final bool isPr = false; // Will be true when we have real PR data
-    final String lastWeight = '100KG'; // Placeholder
-    final String lastReps = '5 REPS'; // Placeholder
-    
-    // Display logic: show "READY TO LOG" if no data
-    final displayWeight = hasData ? lastWeight : "READY";
-    final displaySub = hasData ? lastReps : "TO LOG";
-    
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF101010), // Deep Black Card
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+        color: const Color(0xFF182634), // kDarkCard
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isSelected 
+              ? const Color(0xFF0D7FF2).withValues(alpha: 0.5)
+              : Colors.white.withValues(alpha: 0.03),
+        ),
+        boxShadow: [
+          if (isSelected)
+            BoxShadow(
+              color: const Color(0xFF0D7FF2).withValues(alpha: 0.2),
+              blurRadius: 10,
+              offset: const Offset(0, 0),
+            ),
+        ],
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(12),
           onTap: () {
             if (widget.isSelectionMode) {
               _toggleExerciseSelection(exercise);
             } else {
-              // View mode: Show detail modal
               showExerciseDetailModal(
                 context,
                 exerciseName: exercise.nameEn,
@@ -591,168 +591,118 @@ class _TacticalExerciseListState extends State<TacticalExerciseList> {
             }
           },
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Row(
               children: [
-                // --- LEFT: IDENTITY (Name & Info) ---
+                // Glowing indicator pill (matched with Start screen)
+                Container(
+                  width: 3,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: isSelected 
+                        ? const Color(0xFF0D7FF2)
+                        : const Color(0xFF0D7FF2).withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(1.5),
+                    boxShadow: isSelected
+                        ? [
+                            BoxShadow(
+                              color: const Color(0xFF0D7FF2).withValues(alpha: 0.5),
+                              blurRadius: 4,
+                            ),
+                          ]
+                        : null,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                
+                // Content Area
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      // Exercise Name (Bold)
-                      Text(
-                        mainTitle.toUpperCase(),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.5,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 6),
-                      
-                      // Body Part & Equipment (Grey)
-                      Text(
-                        '$localizedMuscle • $localizedEquipment'.toUpperCase(),
-                        style: TextStyle(
-                          color: Colors.grey[600],
-                          fontSize: 11,
-                          fontFamily: 'Courier',
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                
-                const SizedBox(width: 16),
-                
-                // --- RIGHT: INTELLIGENCE BOX ---
-                Container(
-                  width: 110, // 너비 약간 확보
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF1E1E1E), // 배경을 조금 더 밝게 (Contrast)
-                    borderRadius: BorderRadius.circular(6),
-                    // Left Border Accent (핵심 포인트!)
-                    border: Border(
-                      left: BorderSide(
-                        color: isPr 
-                            ? const Color(0xFF2979FF) 
-                            : (hasData ? Colors.white24 : Colors.transparent),
-                        width: 3,
-                      ),
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Label
-                      Text(
-                        'LAST SESSION',
-                        style: TextStyle(
-                          color: Colors.grey[600],
-                          fontSize: 9,
-                          fontWeight: FontWeight.bold,
-                          fontFamily: 'Courier',
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      
-                      // Value with PR indicator
                       Row(
                         children: [
-                          Text(
-                            displayWeight,
-                            style: TextStyle(
-                              color: hasData ? Colors.white : Colors.grey[500], // 데이터 없으면 어둡게
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              fontFamily: 'Courier',
+                          Flexible(
+                            child: Text(
+                              mainTitle.toUpperCase(),
+                              style: TextStyle(
+                                color: isSelected ? const Color(0xFF0D7FF2) : Colors.white,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.5,
+                                shadows: isSelected
+                                    ? [
+                                        Shadow(
+                                          color: const Color(0xFF0D7FF2).withValues(alpha: 0.3),
+                                          blurRadius: 4,
+                                        ),
+                                      ]
+                                    : null,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          if (isPr) ...[
-                            const SizedBox(width: 4),
-                            const Icon(
-                              Icons.arrow_drop_up,
-                              color: Color(0xFF2979FF),
-                              size: 16,
+                          const SizedBox(width: 8),
+                          Text(
+                            '$localizedMuscle • $localizedEquipment'.toUpperCase(),
+                            style: TextStyle(
+                              color: Colors.grey[600],
+                              fontSize: 10,
+                              fontFamily: 'Courier',
+                              fontWeight: FontWeight.w500,
                             ),
-                          ],
+                          ),
                         ],
                       ),
-                      
-                      // Sub-value (Reps)
-                      Text(
-                        displaySub,
-                        style: TextStyle(
-                          color: isPr 
-                              ? const Color(0xFF2979FF) 
-                              : Colors.grey[600],
-                          fontSize: 11,
-                          fontFamily: 'Courier',
+                      if (!isEnglish && localName != exercise.nameEn)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Text(
+                            engName.toUpperCase(),
+                            style: TextStyle(
+                              color: Colors.grey[800],
+                              fontSize: 9,
+                              fontFamily: 'Courier',
+                              letterSpacing: 0.5,
+                            ),
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ),
                 
-                // Bookmark/Info button (small, right edge)
-                const SizedBox(width: 8),
-                if (widget.showBookmarks && !widget.isSelectionMode)
-                  GestureDetector(
-                    onTap: () => _toggleBookmark(exercise.id),
-                    child: Icon(
-                      isBookmarked ? Icons.bookmark : Icons.bookmark_border,
-                      color: isBookmarked 
-                          ? const Color(0xFF2979FF) 
-                          : Colors.grey[600],
-                      size: 18,
-                    ),
-                  )
-                else if (!widget.isSelectionMode)
-                  GestureDetector(
-                    onTap: () {
-                      showExerciseDetailModal(
-                        context,
-                        exerciseName: exercise.nameEn,
-                        sessionRepo: getIt<SessionRepo>(),
-                        exerciseRepo: getIt<ExerciseLibraryRepo>(),
-                      );
-                    },
-                    child: Icon(
-                      Icons.info_outline,
-                      size: 18,
-                      color: Colors.grey[600],
-                    ),
-                  ),
-                
-                // Selection checkbox (if in selection mode)
-                if (widget.isSelectionMode) ...[
-                  const SizedBox(width: 8),
+                // Right side: Selection Checkbox or Bookmark
+                if (widget.isSelectionMode)
                   Container(
-                    width: 24,
-                    height: 24,
+                    width: 22,
+                    height: 22,
                     decoration: BoxDecoration(
-                      color: isSelected 
-                          ? const Color(0xFF2979FF)
-                          : const Color(0xFF222222),
+                      color: isSelected ? const Color(0xFF0D7FF2) : Colors.transparent,
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(
-                        color: isSelected
-                            ? const Color(0xFF2979FF)
-                            : const Color(0xFF2979FF).withValues(alpha: 0.3),
-                        width: 1,
+                        color: isSelected ? const Color(0xFF0D7FF2) : Colors.white24,
+                        width: 1.5,
                       ),
                     ),
                     child: Icon(
                       isSelected ? Icons.check : Icons.add,
                       color: Colors.white,
-                      size: 16,
+                      size: 14,
+                    ),
+                  )
+                else
+                  GestureDetector(
+                    onTap: () => _toggleBookmark(exercise.id),
+                    child: Icon(
+                      isBookmarked ? Icons.bookmark : Icons.bookmark_border,
+                      color: isBookmarked 
+                          ? const Color(0xFF0D7FF2) 
+                          : Colors.grey[600],
+                      size: 20,
                     ),
                   ),
-                ],
               ],
             ),
           ),
